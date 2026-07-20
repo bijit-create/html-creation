@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reciprocal</title>
+<style>
+  :root{ --ink:#1f2937; --blue:#2563eb; --orange:#ea580c; --green:#059669; --bg:#eef2ff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Nirmala UI","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); min-height:100dvh; display:flex; flex-direction:column; }
+  header{ display:flex; align-items:center; justify-content:space-between; padding:16px 32px; background:#fff; border-bottom:2px solid #e5e7eb; }
+  h1{ font-size:26px; margin:0; }
+  select{ font-size:18px; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; }
+  main{ width:100%; flex:1; display:flex; flex-direction:column; padding:22px 34px 30px; }
+  .stage{ background:#fff; border-radius:18px; padding:34px 40px; box-shadow:0 2px 14px rgba(0,0,0,.06); flex:1; display:flex; flex-direction:column; }
+  .qline{ font-size:30px; font-weight:800; margin:0 0 8px; }
+  .caption{ font-size:22px; line-height:1.5; margin:0 0 8px; color:#374151; }
+  .work{ flex:1; display:flex; align-items:center; justify-content:center; gap:26px; flex-wrap:wrap; }
+  .op{ font-size:76px; font-weight:700; }
+  .eq{ font-size:76px; font-weight:800; color:var(--green); }
+  /* proper stacked fraction: numerator over a bar over denominator */
+  .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-weight:800; line-height:1; }
+  .frac .num{ padding:0 .35em .06em; border-bottom:8px solid var(--ink); }
+  .frac .den{ padding:.06em .35em 0; }
+  .big .num,.big .den{ font-size:150px; }
+  .mid .num,.mid .den{ font-size:88px; }
+  .controls{ display:flex; gap:14px; justify-content:center; margin-top:24px; }
+  button.act{ font-size:22px; padding:16px 36px; border-radius:12px; border:none; background:var(--blue); color:#fff; font-weight:700; cursor:pointer; }
+  button.act.ghost{ background:#eef2ff; color:var(--blue); border:2px solid var(--blue); }
+  button.act:disabled{ opacity:.4; cursor:default; }
+  .steps{ display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
+  .dot{ width:10px; height:10px; border-radius:50%; background:#cbd5e1; }
+  .dot.on{ background:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <select id="lang" aria-label="language">
+    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+    <option value="hi">हिंदी (Hindi)</option>
+    <option value="en">English</option>
+  </select>
+</header>
+<main>
+  <div class="steps" id="steps"></div>
+  <div class="stage">
+    <p class="qline" id="qline"></p>
+    <p class="caption" id="caption"></p>
+    <div class="work" id="work"></div>
+  </div>
+  <div class="controls">
+    <button class="act ghost" id="back" data-t="back"></button>
+    <button class="act" id="next" data-t="next"></button>
+  </div>
+</main>
+<script>
+var LOC={
+  pa:{ title:"ਵਿਓਤਕ੍ਰਮ", back:"ਪਿੱਛੇ", next:"ਅੱਗੇ", flip:"ਉਲਟਾਓ",
+    q1:"ਉਲਟਾ ਕੇ ਵਿਓਤਕ੍ਰਮ ਬਣਾਓ", c1:"ਵਿਓਤਕ੍ਰਮ ਬਣਾਉਣ ਲਈ ਉੱਪਰਲਾ ਤੇ ਹੇਠਲਾ ਅੰਕ ਆਪਸ ਵਿੱਚ ਬਦਲ ਦਿਓ।",
+    q2:"ਗੁਣਾ ਕਰਕੇ 1 ਲਿਆਓ", c2:"ਕਿਸੇ ਭਿੰਨ ਨੂੰ ਉਸ ਦੇ ਵਿਓਤਕ੍ਰਮ ਨਾਲ ਗੁਣਾ ਕਰੋ — ਹਮੇਸ਼ਾ 1 ਬਣਦਾ ਹੈ। ਵਿਓਤਕ੍ਰਮ ਇਸੇ ਲਈ ਹੁੰਦਾ ਹੈ।" },
+  hi:{ title:"व्युत्क्रम", back:"पीछे", next:"आगे", flip:"पलटो",
+    q1:"पलटकर व्युत्क्रम बनाओ", c1:"व्युत्क्रम बनाने के लिए ऊपर और नीचे की संख्या आपस में बदल दो।",
+    q2:"गुणा करके 1 लाओ", c2:"किसी भिन्न को उसके व्युत्क्रम से गुणा करो — हमेशा 1 बनता है। व्युत्क्रम इसीलिए होता है।" },
+  en:{ title:"Reciprocal", back:"Back", next:"Next", flip:"Flip",
+    q1:"Flip it to get the reciprocal", c1:"To make the reciprocal, swap the top and bottom numbers.",
+    q2:"Multiply to get 1", c2:"Multiply a fraction by its reciprocal — you always get 1. That is what a reciprocal is for." }
+};
+var lang="pa", step=0, flipped=false;
+function T(k){ return (LOC[lang]||LOC.pa)[k]||""; }
+
+/* Build a proper stacked fraction element. num/den may carry their own colour. */
+function frac(numTxt,denTxt,size,numColor,denColor){
+  var f=document.createElement("span"); f.className="frac "+(size||"big");
+  var n=document.createElement("span"); n.className="num"; n.textContent=numTxt; if(numColor)n.style.color=numColor;
+  var d=document.createElement("span"); d.className="den"; d.textContent=denTxt; if(denColor)d.style.color=denColor;
+  f.appendChild(n); f.appendChild(d); return f;
+}
+function opSpan(txt,cls){ var s=document.createElement("span"); s.className=cls||"op"; s.textContent=txt; return s; }
+
+function render(){
+  document.getElementById("lang").value=lang; document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(function(e){ e.textContent=T(e.getAttribute("data-t")); });
+  var dots=""; for(var i=0;i<2;i++) dots+='<span class="dot'+(i===step?" on":"")+'"></span>';
+  document.getElementById("steps").innerHTML=dots;
+  var work=document.getElementById("work"); work.innerHTML="";
+  var next=document.getElementById("next"); next.textContent=T("next"); next.disabled=false;
+  document.getElementById("back").disabled=(step===0);
+  var BLUE="#2563eb", ORANGE="#ea580c";
+
+  if(step===0){
+    document.getElementById("qline").textContent=T("q1");
+    document.getElementById("caption").textContent=T("c1");
+    // colour-track: 2 stays blue, 5 stays orange, so the flip is visible
+    var top=flipped?"5":"2", bot=flipped?"2":"5";
+    work.appendChild(frac(top,bot,"big", top==="2"?BLUE:ORANGE, bot==="2"?BLUE:ORANGE));
+    if(!flipped) next.textContent=T("flip");   // enabled; clicking Flip performs the swap
+  } else {
+    document.getElementById("qline").textContent=T("q2");
+    document.getElementById("caption").textContent=T("c2");
+    // 2/5 × 5/2 = (2×5 over 5×2) = 10/10 = 1  — all stacked, no brackets
+    work.appendChild(frac("2","5","mid",BLUE,ORANGE));
+    work.appendChild(opSpan("×"));
+    work.appendChild(frac("5","2","mid",ORANGE,BLUE));
+    work.appendChild(opSpan("="));
+    work.appendChild(frac("2×5","5×2","mid"));
+    work.appendChild(opSpan("="));
+    work.appendChild(frac("10","10","mid"));
+    work.appendChild(opSpan("=","eq"));
+    work.appendChild(opSpan("1","eq"));
+    next.disabled=true;
+  }
+}
+document.getElementById("lang").addEventListener("change",function(e){ lang=e.target.value; render(); });
+document.getElementById("next").addEventListener("click",function(){
+  if(step===0 && !flipped){ flipped=true; render(); return; }   // the flip is the action
+  if(step<1){ step++; render(); }
+});
+document.getElementById("back").addEventListener("click",function(){ if(step>0){ step--; render(); } else if(flipped){ flipped=false; render(); } });
+render();
+</script>
+</body>
+</html>

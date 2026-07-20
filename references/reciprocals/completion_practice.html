@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Reciprocals — Practice</title>
+<style>
+/* CSS RESET & VARS — identical to context_model_work.html */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --brand: #4F46E5;
+  --brand-lt: #EEF2FF;
+  --brand-hov: #4338CA;
+  --surface: #FFFFFF;
+  --bg: #F1F5F9;
+  --text: #1E293B;
+  --muted: #475569;
+  --border: #CBD5E1;
+  --ok: #10B981;
+  --ok-bg: #DCFCE7;
+  --err: #EF4444;
+  --err-bg: #FEE2E2;
+  --warn: #F59E0B;
+  --warn-bg: #FEF3C7;
+  --shadow-sm: 0 2px 8px rgba(15,23,42,0.06);
+  --shadow: 0 10px 25px rgba(15,23,42,0.1);
+  --r: 16px;
+}
+html, body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 0% 0%, #E2E8F0 0%, transparent 40%),
+                    radial-gradient(circle at 100% 100%, #E2E8F0 0%, transparent 40%);
+  color: var(--text);
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+.hidden { display: none !important; }
+
+/* LAYOUT */
+.app { display: grid; grid-template-rows: 64px minmax(0, 1fr) 72px; width: 100%; height: 100%; }
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); z-index: 10;
+}
+.header-title { font-weight: 800; font-size: 18px; color: var(--brand); letter-spacing: 0.02em; }
+.header-controls { display: flex; align-items: center; gap: 20px; }
+.lang-select {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+  font-weight: 700; font-size: 14px; cursor: pointer; background: var(--surface); color: var(--text);
+  transition: border-color 0.2s;
+}
+.lang-select:hover { border-color: var(--brand); }
+.progress-wrap { width: 160px; height: 10px; background: #E2E8F0; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #4F46E5); width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.main { display: flex; gap: 24px; padding: 24px 36px; overflow: hidden; justify-content: center; }
+.panel {
+  flex: 1; max-width: 580px; background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid #E2E8F0;
+}
+.stage-panel { position: relative; align-items: center; justify-content: center; padding: 32px; background: radial-gradient(circle at center, #ffffff 0%, #F8FAFC 100%); }
+.interact-panel { padding: 28px 36px; overflow: hidden; align-items: center; background: #ffffff; }
+.interact-panel.center-v { justify-content: center; }
+
+.narration {
+  font-size: 19px; font-weight: 600; color: #0F172A; line-height: 1.45; text-align: center;
+  margin-bottom: 20px; padding: 14px 22px; background: var(--brand-lt); border-radius: 16px;
+  border-left: 5px solid var(--brand); flex-shrink: 0;
+}
+.phase-tag {
+  font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px; text-align: center;
+}
+
+.stage-content { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+/* FRACTIONS / EQUATIONS */
+.frac-svg { display: block; }
+.eq-line { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.eq-op { font-size: 30px; font-weight: 800; color: var(--muted); }
+.eq-op.eq-result { color: var(--ok); }
+
+/* RULE CARD */
+.rule-card {
+  padding: 18px 20px; background: #F8FAFC; border: 2px solid #E2E8F0; border-left: 6px solid var(--brand);
+  border-radius: 12px; font-weight: 600; font-size: 16px; color: #334155; animation: fadeUp 0.4s;
+  width: 100%; max-width: 460px; box-shadow: var(--shadow-sm); text-align: center;
+}
+.rule-card.ok { border-left-color: var(--ok); background: var(--ok-bg); color: #065F46; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+/* SWAP FRAME — Engine A: swap_slots_drag (#1), the ONLY manipulative in this file */
+.swap-frame {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px;
+  border: 2px solid var(--border); border-radius: 18px; background: #F8FAFC; touch-action: none;
+}
+.swap-slot {
+  width: 88px; height: 72px; display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 800; color: var(--text); background: #fff; border: 2px solid #94A3B8;
+  border-radius: 12px; cursor: grab; user-select: none; touch-action: none; min-height: 48px;
+}
+.swap-slot.drop-target { border-color: var(--brand); background: var(--brand-lt); }
+.swap-slot.dragging { opacity: 0.5; }
+.swap-bar { width: 106px; height: 5px; background: var(--text); border-radius: 3px; }
+.swap-den-gate {
+  width: 88px; height: 72px; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; color: #94A3B8; background: var(--bg); border: 2px dashed #94A3B8;
+  border-radius: 12px; cursor: pointer; min-height: 48px;
+}
+@keyframes fs-shake {
+  0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+}
+.fs-shaking { animation: fs-shake 0.4s; }
+
+@keyframes frac-glow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+.frac-glow-wrap { position: relative; display: inline-block; }
+.frac-glow-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 14px;
+  background: rgba(16,185,129,0.22);
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.55), 0 0 24px 6px rgba(16,185,129,0.65);
+  z-index: -1;
+  animation: frac-glow-bg-pulse 1.3s ease-in-out infinite;
+}
+@keyframes frac-glow-bg-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.frac-svg.frac-glow { animation: frac-glow-pulse 1.3s ease-in-out infinite; transform-origin: center; }
+
+/* MCQ / TRUE-FALSE (Q6/Q7 conceptual checks) */
+.mcq-wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 440px; }
+.btn-mcq {
+  padding: 16px 20px; border-radius: 12px; border: 2px solid #CBD5E1; background: var(--surface);
+  font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer; transition: all 0.2s;
+  text-align: left; box-shadow: var(--shadow-sm); min-height: 48px;
+}
+.btn-mcq:hover { border-color: var(--brand); background: var(--brand-lt); transform: translateY(-1px); }
+.btn-mcq.correct { background: var(--ok-bg); border-color: var(--ok); color: #065F46; }
+.btn-mcq.wrong-shake { animation: fs-shake 0.4s; border-color: var(--err); background: var(--err-bg); }
+.tf-row { display: flex; gap: 14px; width: 100%; max-width: 340px; }
+.tf-row .btn-mcq { text-align: center; }
+
+/* END SCREEN */
+.end-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; text-align: center; padding: 40px; background: radial-gradient(circle at center, #ffffff 0%, #EEF2FF 100%);
+  animation: fadeUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.end-title { font-size: 40px; font-weight: 900; color: var(--brand); }
+.end-msg { font-size: 18px; font-weight: 600; color: var(--text); max-width: 560px; line-height: 1.5; }
+.end-replay {
+  margin-top: 6px; padding: 14px 36px; border-radius: 99px; border: 2px solid var(--brand); background: var(--surface);
+  color: var(--brand); font-size: 16px; font-weight: 800; cursor: pointer; min-height: 48px;
+}
+.end-replay:hover { background: var(--brand-lt); }
+
+/* FOOTER */
+.footer {
+  display: flex; align-items: center; justify-content: space-between; padding: 0 40px;
+  background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); border-top: 1px solid var(--border); z-index: 10;
+}
+.counter { font-size: 16px; font-weight: 800; color: var(--muted); }
+.btn-next {
+  padding: 14px 40px; background: linear-gradient(135deg, #1E293B, #0F172A); color: #fff; border: none;
+  border-radius: 99px; font-size: 18px; font-weight: 800; cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.2); min-height: 48px;
+}
+.btn-next:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; background: #94A3B8; }
+.btn-next:active:not(:disabled) { transform: scale(0.96); }
+
+/* TOAST */
+.toast {
+  position: fixed; top: 90px; left: 50%; transform: translateX(-50%); padding: 14px 32px; border-radius: 99px;
+  font-weight: 800; font-size: 16px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(10px); }
+.toast.ok { background: var(--ok); color: #fff; border: 2px solid #047857; }
+.toast.err { background: var(--err); color: #fff; border: 2px solid #B91C1C; }
+
+/* CONFETTI */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-title">Reciprocals — Practice</div>
+    <div class="header-controls">
+      <select class="lang-select" id="lang-sel">
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="hi">हिंदी (Hindi)</option>
+        <option value="en">English</option>
+      </select>
+      <div class="progress-wrap"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel stage-panel" id="stage-panel">
+      <div class="stage-content" id="stage-content"></div>
+    </div>
+    <div class="panel interact-panel" id="interact-panel">
+      <div class="phase-tag hidden" id="phase-tag"></div>
+      <div class="narration" id="narration"></div>
+      <div id="interact-content" style="display:flex; flex-direction:column; align-items:center; width:100%;"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="counter" id="beat-counter">1 of 18</div>
+    <button class="btn-next" id="btn-next">Continue</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* ============================================================================
+   ENGINE MODULES — copied verbatim from the Phase-A verified sandbox
+   (engine/engine-sandbox.html + engine/context_model_work.engine.test.ts).
+   This file only needs mountSwapSlots (#1) per USER-DECISIONS — mountFlipSort
+   (#3) is intentionally NOT copied here, proving the template lets a sibling
+   take only the pieces it needs.
+   ============================================================================ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// opts.glow: true draws a soft pulsing highlight around the whole fraction —
+// used to draw the eye to a just-solved reciprocal or a confirmed "= 1" result.
+function fractionSVG(top, bottom, opts) {
+  opts = opts || {};
+  const size = opts.size || 30;
+  const color = opts.color || '#1E293B';
+  const padX = 6;
+  const textTop = String(top);
+  const textBottom = bottom === undefined || bottom === null ? '' : String(bottom);
+  const w = Math.max(textTop.length, textBottom.length, 1) * (size * 0.62) + padX * 2;
+  const rowH = size * 1.15;
+  const h = bottom === undefined || bottom === null ? rowH : rowH * 2 + 6;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'frac-svg' + (opts.glow ? ' frac-glow' : ''));
+  svg.setAttribute('width', String(w));
+  svg.setAttribute('height', String(h));
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+
+  const topText = document.createElementNS(SVG_NS, 'text');
+  topText.setAttribute('x', String(w / 2));
+  topText.setAttribute('y', String(rowH / 2 + size * 0.35));
+  topText.setAttribute('text-anchor', 'middle');
+  topText.setAttribute('font-size', String(size));
+  topText.setAttribute('font-weight', '800');
+  topText.setAttribute('fill', opts.highlightTop ? '#4F46E5' : color);
+  topText.textContent = textTop;
+  svg.appendChild(topText);
+
+  if (bottom !== undefined && bottom !== null) {
+    const bar = document.createElementNS(SVG_NS, 'line');
+    bar.setAttribute('x1', String(padX * 0.5));
+    bar.setAttribute('x2', String(w - padX * 0.5));
+    bar.setAttribute('y1', String(rowH + 3));
+    bar.setAttribute('y2', String(rowH + 3));
+    bar.setAttribute('stroke', color);
+    bar.setAttribute('stroke-width', '3');
+    bar.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(bar);
+
+    const botText = document.createElementNS(SVG_NS, 'text');
+    botText.setAttribute('x', String(w / 2));
+    botText.setAttribute('y', String(rowH + 6 + rowH / 2 + size * 0.35));
+    botText.setAttribute('text-anchor', 'middle');
+    botText.setAttribute('font-size', String(size));
+    botText.setAttribute('font-weight', '800');
+    botText.setAttribute('fill', opts.highlightBottom ? '#4F46E5' : color);
+    botText.textContent = textBottom;
+    svg.appendChild(botText);
+  }
+
+  if (opts.glow) {
+    const wrap = document.createElement('span');
+    wrap.className = 'frac-glow-wrap';
+    wrap.appendChild(svg);
+    return wrap;
+  }
+  return svg;
+}
+
+function equationLine(container, parts, opts) {
+  opts = opts || {};
+  container.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'eq-line';
+  parts.forEach(function (p) {
+    if (typeof p === 'string') {
+      const op = document.createElement('span');
+      op.textContent = p;
+      op.className = 'eq-op' + (opts.resultOp && p === opts.resultOp ? ' eq-result' : '');
+      wrap.appendChild(op);
+    } else {
+      wrap.appendChild(fractionSVG(p.num, p.den, Object.assign({ size: opts.size }, p)));
+    }
+  });
+  container.appendChild(wrap);
+  return wrap;
+}
+
+function shake(el) {
+  el.classList.add('fs-shaking');
+  setTimeout(function () { el.classList.remove('fs-shaking'); }, 400);
+}
+
+function showToast(msg, ok) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(function () { el.className = 'toast'; }, 1800);
+}
+
+// Engine A: mountSwapSlots(el, {num, den, isWhole, onSolved}) — swap_slots_drag (#1).
+// Solves the instant the swap completes — there is no classification step.
+function mountSwapSlots(el, config) {
+  config = config || {};
+  const item = { baseNum: config.num, baseDen: config.isWhole ? undefined : config.den, isWhole: !!config.isWhole };
+  const state = {
+    denMaterialized: !config.isWhole,
+    slots: { top: config.num, bottom: config.isWhole ? undefined : config.den },
+    drag: { token: 'none', x: 0, y: 0 },
+    flipDone: false
+  };
+
+  el.innerHTML = '';
+  const frame = document.createElement('div');
+  frame.className = 'swap-frame';
+  const topSlot = document.createElement('div');
+  topSlot.className = 'swap-slot';
+  topSlot.dataset.role = 'top';
+  const bar = document.createElement('div');
+  bar.className = 'swap-bar';
+  const bottomSlot = document.createElement('div');
+  bottomSlot.className = 'swap-slot';
+  bottomSlot.dataset.role = 'bottom';
+
+  frame.appendChild(topSlot);
+  frame.appendChild(bar);
+  frame.appendChild(bottomSlot);
+  el.appendChild(frame);
+
+  function render() {
+    topSlot.textContent = state.slots.top === undefined ? '' : String(state.slots.top);
+    if (!state.denMaterialized) {
+      bottomSlot.className = 'swap-den-gate';
+      bottomSlot.textContent = '?';
+    } else {
+      bottomSlot.className = 'swap-slot';
+      bottomSlot.textContent = state.slots.bottom === undefined ? '' : String(state.slots.bottom);
+    }
+  }
+  render();
+
+  bottomSlot.addEventListener('click', function () {
+    if (item.isWhole && !state.denMaterialized) {
+      item.baseDen = 1;
+      state.slots.bottom = 1;
+      state.denMaterialized = true;
+      render();
+      if (config.onDenMaterialized) config.onDenMaterialized(state);
+    }
+  });
+
+  let dragToken = null;
+  let startX = 0, startY = 0;
+
+  function heldElFor(role) { return role === 'top' ? topSlot : bottomSlot; }
+  function oppositeElFor(role) { return role === 'top' ? bottomSlot : topSlot; }
+
+  function rectsOverlap(x, y, rect) {
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  function startDrag(role, x, y) {
+    if (!state.denMaterialized) return;
+    dragToken = role;
+    state.drag.token = role;
+    state.drag.x = x;
+    state.drag.y = y;
+    const heldEl = heldElFor(role);
+    heldEl.classList.add('dragging');
+    oppositeElFor(role).classList.add('drop-target');
+    heldEl.style.transform = 'translate(0px, 0px)';
+    startX = x;
+    startY = y;
+  }
+
+  function moveDrag(x, y) {
+    if (!dragToken) return;
+    state.drag.x = x;
+    state.drag.y = y;
+    const heldEl = heldElFor(dragToken);
+    heldEl.style.transform = 'translate(' + (x - startX) + 'px, ' + (y - startY) + 'px)';
+  }
+
+  function isOverOpposite(x, y) {
+    if (!dragToken) return false;
+    const oppositeEl = oppositeElFor(dragToken);
+    return rectsOverlap(x, y, oppositeEl.getBoundingClientRect());
+  }
+
+  function endDrag(droppedOnOpposite) {
+    if (!dragToken) return;
+    const heldEl = heldElFor(dragToken);
+    const oppositeEl = oppositeElFor(dragToken);
+    heldEl.classList.remove('dragging');
+    oppositeEl.classList.remove('drop-target');
+    heldEl.style.transform = '';
+
+    if (droppedOnOpposite) {
+      const tmp = state.slots.top;
+      state.slots.top = state.slots.bottom;
+      state.slots.bottom = tmp;
+      state.flipDone = (state.slots.top === item.baseDen && state.slots.bottom === item.baseNum);
+      render();
+      if (state.flipDone && config.onSolved) config.onSolved(state);
+    }
+    state.drag.token = 'none';
+    dragToken = null;
+  }
+
+  topSlot.addEventListener('pointerdown', function (e) { startDrag('top', e.clientX, e.clientY); });
+  bottomSlot.addEventListener('pointerdown', function (e) { if (state.denMaterialized) startDrag('bottom', e.clientX, e.clientY); });
+  frame.addEventListener('pointermove', function (e) { moveDrag(e.clientX, e.clientY); });
+  frame.addEventListener('pointerup', function (e) { endDrag(isOverOpposite(e.clientX, e.clientY)); });
+  frame.addEventListener('pointerleave', function () { if (dragToken) endDrag(false); });
+  topSlot.addEventListener('click', function () { if (dragToken === 'bottom') endDrag(true); });
+  bottomSlot.addEventListener('click', function () { if (dragToken === 'top') endDrag(true); });
+
+  return {
+    getState: function () { return state; },
+    _test_drag: function (role, droppedOnOpposite) {
+      startDrag(role, 0, 0);
+      if (droppedOnOpposite) {
+        const oppositeEl = oppositeElFor(role);
+        const rect = oppositeEl.getBoundingClientRect();
+        moveDrag(rect.left + 1, rect.top + 1);
+        endDrag(isOverOpposite(rect.left + 1, rect.top + 1));
+      } else {
+        endDrag(false);
+      }
+    },
+    _test_tapDenGate: function () { bottomSlot.click(); }
+  };
+}
+
+/* ============================================================================
+   LESSON CONTENT — the section that changes per experience (loc + beats).
+   ============================================================================ */
+const loc = {
+  "en": {
+    "continue": "Continue",
+    "finish": "Finish",
+    "phase_faded": "PRACTICE",
+    "phase_independent": "ON YOUR OWN",
+    "phase_check": "CHECK YOURSELF",
+    "intro": "You've already built a reciprocal with help. Now try it yourself — build each one, then check that it equals 1.",
+    "faded_build": "Build the reciprocal. Watch it check itself.",
+    "indep_build": "Build the reciprocal.",
+    "drag_hint_fraction": "Drag the {top} down — the {bottom} will move up to take its place.",
+    "tap_hint_whole": "Tap the box to give it a bottom number.",
+    "drag_hint_whole": "Drag the {top} down — the 1 will move up to take its place.",
+    "chip_solved": "Solved!",
+    "mcq_q": "Reciprocal of 3 by 4 is …",
+    "mcq_c": "1",
+    "mcq_d": "none of these",
+    "tf1_q": "True or False: The reciprocal of a proper fraction is an improper fraction.",
+    "tf2_q": "True or False: The reciprocal of a whole number is always a whole number.",
+    "tf_true": "True",
+    "tf_false": "False",
+    "tf_correct": "Correct!",
+    "tf_wrong": "Not quite — try again.",
+    "end_title": "Great practice!",
+    "end_msg": "You built reciprocals for fractions and whole numbers, and answered the conceptual checks correctly.",
+    "replay": "Play again"
+  },
+  "hi": {
+    "continue": "आगे बढ़ें",
+    "finish": "समाप्त करें",
+    "phase_faded": "अभ्यास",
+    "phase_independent": "स्वयं करो",
+    "phase_check": "स्वयं जाँचो",
+    "intro": "तुमने पहले भी मदद से एक रेसिप्रोकल बनाया है। अब खुद बनाओ — हर एक बनाओ, फिर देखो वह 1 के बराबर है या नहीं।",
+    "faded_build": "रेसिप्रोकल बनाओ। देखो यह खुद जाँच लेता है।",
+    "indep_build": "रेसिप्रोकल बनाओ।",
+    "drag_hint_fraction": "ऊपर वाले {top} को नीचे खींचो — {bottom} अपने आप ऊपर आ जाएगा।",
+    "tap_hint_whole": "बॉक्स पर टैप करके इसे नीचे वाला नंबर दो।",
+    "drag_hint_whole": "ऊपर वाले {top} को नीचे खींचो — 1 अपने आप ऊपर आ जाएगा।",
+    "chip_solved": "हल हुआ!",
+    "mcq_q": "3 बटा 4 का रेसिप्रोकल है …",
+    "mcq_c": "1",
+    "mcq_d": "इनमें से कोई नहीं",
+    "tf1_q": "सही या गलत: किसी साधारण भिन्न का रेसिप्रोकल एक शीर्ष-भारी भिन्न होता है।",
+    "tf2_q": "सही या गलत: किसी पूर्ण नंबर का रेसिप्रोकल हमेशा पूर्ण नंबर होता है।",
+    "tf_true": "सही",
+    "tf_false": "गलत",
+    "tf_correct": "सही जवाब!",
+    "tf_wrong": "बिल्कुल नहीं — फिर कोशिश करो।",
+    "end_title": "बहुत बढ़िया अभ्यास!",
+    "end_msg": "तुमने भिन्नों और पूर्ण नंबरों के रेसिप्रोकल बनाए, और वैचारिक जाँच भी सही की।",
+    "replay": "फिर से खेलें"
+  },
+  "pa": {
+    "continue": "ਅੱਗੇ ਵਧੋ",
+    "finish": "ਸਮਾਪਤ ਕਰੋ",
+    "phase_faded": "ਅਭਿਆਸ",
+    "phase_independent": "ਆਪਣੇ ਆਪ ਕਰੋ",
+    "phase_check": "ਆਪਣੇ ਆਪ ਜਾਂਚੋ",
+    "intro": "ਤੁਸੀਂ ਪਹਿਲਾਂ ਮਦਦ ਨਾਲ ਇੱਕ ਰੈਸੀਪ੍ਰੋਕਲ ਬਣਾਇਆ ਹੈ। ਹੁਣ ਆਪੇ ਬਣਾਓ — ਹਰ ਇੱਕ ਬਣਾਓ, ਫਿਰ ਦੇਖੋ ਕਿ ਇਹ 1 ਦੇ ਬਰਾਬਰ ਹੈ ਜਾਂ ਨਹੀਂ।",
+    "faded_build": "ਰੈਸੀਪ੍ਰੋਕਲ ਬਣਾਓ। ਦੇਖੋ ਇਹ ਆਪੇ ਜਾਂਚ ਲੈਂਦਾ ਹੈ।",
+    "indep_build": "ਰੈਸੀਪ੍ਰੋਕਲ ਬਣਾਓ।",
+    "drag_hint_fraction": "ਉੱਤੇ ਵਾਲੇ {top} ਨੂੰ ਹੇਠਾਂ ਖਿੱਚੋ — {bottom} ਆਪਣੇ ਆਪ ਉੱਤੇ ਆ ਜਾਵੇਗਾ।",
+    "tap_hint_whole": "ਬਕਸੇ ਉੱਤੇ ਟੈਪ ਕਰ ਕੇ ਇਸਨੂੰ ਹੇਠਲਾ ਨੰਬਰ ਦਿਓ।",
+    "drag_hint_whole": "ਉੱਤੇ ਵਾਲੇ {top} ਨੂੰ ਹੇਠਾਂ ਖਿੱਚੋ — 1 ਆਪਣੇ ਆਪ ਉੱਤੇ ਆ ਜਾਵੇਗਾ।",
+    "chip_solved": "ਹੱਲ ਹੋ ਗਈ!",
+    "mcq_q": "3 ਭਾਗ 4 ਦਾ ਰੈਸੀਪ੍ਰੋਕਲ ਹੈ …",
+    "mcq_c": "1",
+    "mcq_d": "ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਨਹੀਂ",
+    "tf1_q": "ਸਹੀ ਜਾਂ ਗਲਤ: ਕਿਸੇ ਆਮ ਭਿੰਨ ਦਾ ਰੈਸੀਪ੍ਰੋਕਲ ਇੱਕ ਉੱਤੇ-ਭਾਰੀ ਭਿੰਨ ਹੁੰਦਾ ਹੈ।",
+    "tf2_q": "ਸਹੀ ਜਾਂ ਗਲਤ: ਕਿਸੇ ਪੂਰੇ ਨੰਬਰ ਦਾ ਰੈਸੀਪ੍ਰੋਕਲ ਹਮੇਸ਼ਾ ਪੂਰਾ ਨੰਬਰ ਹੁੰਦਾ ਹੈ।",
+    "tf_true": "ਸਹੀ",
+    "tf_false": "ਗਲਤ",
+    "tf_correct": "ਸਹੀ ਜਵਾਬ!",
+    "tf_wrong": "ਬਿਲਕੁਲ ਨਹੀਂ — ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "end_title": "ਬਹੁਤ ਵਧੀਆ ਅਭਿਆਸ!",
+    "end_msg": "ਤੁਸੀਂ ਭਿੰਨਾਂ ਅਤੇ ਪੂਰੇ ਨੰਬਰਾਂ ਦੇ ਰੈਸੀਪ੍ਰੋਕਲ ਬਣਾਏ, ਅਤੇ ਵਿਚਾਰਧਾਰਕ ਜਾਂਚ ਵੀ ਸਹੀ ਕੀਤੀ।",
+    "replay": "ਫਿਰ ਖੇਡੋ"
+  }
+};
+
+// --- STATE ---
+let lang = 'pa';
+try {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('lang')) lang = urlParams.get('lang');
+  else if (urlParams.has('locale')) lang = urlParams.get('locale');
+  else {
+    const savedLang = localStorage.getItem('preferred_lang');
+    if (savedLang) lang = savedLang;
+  }
+} catch (e) {}
+let currentBeat = 0;
+const totalBeats = 18;
+
+function t(key) {
+  const val = loc[lang][key];
+  return val !== undefined ? val : key;
+}
+
+// --- DOM ELEMENTS ---
+const $langSel = document.getElementById('lang-sel');
+const $btnNext = document.getElementById('btn-next');
+const $progFill = document.getElementById('prog-fill');
+const $counter = document.getElementById('beat-counter');
+const $stageContent = document.getElementById('stage-content');
+const $phaseTag = document.getElementById('phase-tag');
+const $narration = document.getElementById('narration');
+const $interact = document.getElementById('interact-content');
+const $interactPanel = document.getElementById('interact-panel');
+
+if ($langSel) $langSel.value = lang;
+$langSel.addEventListener('change', function (e) {
+  lang = e.target.value;
+  try { localStorage.setItem('preferred_lang', lang); } catch (err) {}
+  renderBeat();
+});
+$btnNext.addEventListener('click', function () {
+  if (currentBeat < totalBeats - 1) {
+    currentBeat++;
+    renderBeat();
+  } else {
+    showEndScreen();
+  }
+});
+
+// Confetti — deterministic (no Math.random).
+const confettiCanvas = document.getElementById('confetti');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiParticles = [];
+let confettiSeed = 0;
+function popConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiParticles = [];
+  const colors = ['#10B981', '#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444'];
+  for (let i = 0; i < 70; i++) {
+    confettiSeed += 1;
+    const ang = confettiSeed * 2.399963;
+    const spd = 8 + (confettiSeed % 17);
+    confettiParticles.push({
+      x: confettiCanvas.width / 2, y: confettiCanvas.height / 2 + 100,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 8,
+      s: 6 + (confettiSeed % 9), c: colors[confettiSeed % colors.length]
+    });
+  }
+  animConfetti();
+}
+function animConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  let active = false;
+  confettiParticles.forEach(function (p) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.6;
+    confettiCtx.fillStyle = p.c; confettiCtx.fillRect(p.x, p.y, p.s, p.s);
+    if (p.y < confettiCanvas.height) active = true;
+  });
+  if (active) requestAnimationFrame(animConfetti);
+}
+
+function showEndScreen() {
+  document.querySelector('.main').innerHTML =
+    '<div class="end-screen">' +
+      '<div class="end-title">' + t('end_title') + '</div>' +
+      '<div class="end-msg">' + t('end_msg') + '</div>' +
+      '<button class="end-replay" id="end-replay">' + t('replay') + '</button>' +
+    '</div>';
+  popConfetti();
+  $btnNext.disabled = true;
+  const rb = document.getElementById('end-replay');
+  if (rb) rb.onclick = function () { location.reload(); };
+}
+
+// --- BEAT DATA -------------------------------------------------------------
+// Faded phase (confirm animation shown as each item flips): Q1 pool items
+// 2 by 7, 5 by 7, 1 by 9, 7 by 8 plus extra single-digit variations 4 by 9, 5 by 6, 3 by 8, 2 by 9.
+const FADED_ITEMS = [
+  { num: 2, den: 7 }, { num: 5, den: 7 }, { num: 1, den: 9 }, { num: 7, den: 8 },
+  { num: 4, den: 9 }, { num: 5, den: 6 }, { num: 3, den: 8 }, { num: 2, den: 9 }
+];
+// Independent phase (no confirm animation, no hints): remaining Q1 items
+// (3 by 2, 2 by 3), two whole numbers via n by 1, and one extra variation.
+const INDEP_ITEMS = [
+  { num: 3, den: 2 }, { num: 2, den: 3 }, { num: 5, isWhole: true }, { num: 7, isWhole: true }, { num: 6, den: 7 }
+];
+
+// Builds the plain-language drag/tap instruction for one item, naming the
+// actual numbers on screen (never a generic "drag the top number").
+function dragHintFor(item) {
+  if (item.isWhole) {
+    return t('drag_hint_whole').replace('{top}', item.num);
+  }
+  return t('drag_hint_fraction').replace('{top}', item.num).replace('{bottom}', item.den);
+}
+
+function mountFadedRound(item) {
+  equationLine($stageContent, [{ num: item.num, den: item.isWhole ? undefined : item.den }]);
+  const hint = document.createElement('div');
+  hint.className = 'rule-card';
+  hint.style.marginBottom = '14px';
+  hint.textContent = item.isWhole ? t('tap_hint_whole') : dragHintFor(item);
+  $interact.appendChild(hint);
+  const host = document.createElement('div');
+  host.style.width = '100%';
+  $interact.appendChild(host);
+  mountSwapSlots(host, {
+    num: item.num, den: item.den, isWhole: !!item.isWhole,
+    onDenMaterialized: function () {
+      equationLine($stageContent, [{ num: item.num, den: 1 }]);
+      hint.textContent = dragHintFor(item);
+    },
+    onSolved: function (s) {
+      equationLine($stageContent, [
+        { num: item.num, den: item.isWhole ? 1 : item.den }, '×',
+        { num: s.slots.top, den: s.slots.bottom, glow: true }, '=',
+        { num: 1, glow: true }
+      ], { resultOp: '=' });
+      showToast(t('chip_solved'), true);
+      popConfetti();
+      $btnNext.disabled = false;
+    }
+  });
+}
+
+function mountIndependentRound(item) {
+  equationLine($stageContent, [{ num: item.num, den: item.isWhole ? undefined : item.den }]);
+  const host = document.createElement('div');
+  host.style.width = '100%';
+  $interact.appendChild(host);
+  mountSwapSlots(host, {
+    num: item.num, den: item.den, isWhole: !!item.isWhole,
+    // Independent phase: no confirm text before the swap — but the stage
+    // still needs to reflect what actually happened once it solves.
+    onDenMaterialized: function () {
+      equationLine($stageContent, [{ num: item.num, den: 1 }]);
+    },
+    onSolved: function (s) {
+      equationLine($stageContent, [
+        { num: item.num, den: item.isWhole ? 1 : item.den }, '×',
+        { num: s.slots.top, den: s.slots.bottom, glow: true }, '=',
+        { num: 1, glow: true }
+      ], { resultOp: '=' });
+      showToast(t('chip_solved'), true);
+      popConfetti();
+      $btnNext.disabled = false;
+    }
+  });
+}
+
+function mountMCQ() {
+  $interactPanel.classList.add('center-v');
+  const wrap = document.createElement('div');
+  wrap.className = 'mcq-wrap';
+  // Options a/b are fractions — rendered as real stacked fraction SVGs, never
+  // a "3 by 4" slash-text button. Options c/d are plain text (1, none of these).
+  const options = [
+    { key: 'a', num: 3, den: 4, correct: false },
+    { key: 'b', num: 4, den: 3, correct: true },
+    { key: 'c', text: t('mcq_c'), correct: false },
+    { key: 'd', text: t('mcq_d'), correct: false }
+  ];
+  options.forEach(function (opt) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-mcq';
+    if (opt.num !== undefined) {
+      btn.appendChild(fractionSVG(opt.num, opt.den, { size: 22 }));
+    } else {
+      btn.textContent = opt.text;
+    }
+    btn.addEventListener('click', function () {
+      if (opt.correct) {
+        btn.classList.add('correct');
+        popConfetti();
+        $btnNext.disabled = false;
+      } else {
+        shake(btn);
+      }
+    });
+    wrap.appendChild(btn);
+  });
+  $interact.appendChild(wrap);
+}
+
+// The statement itself is shown once, in the narration banner above the
+// stage (set by the caller via t(questionKey)) — this panel only holds the
+// True/False controls and feedback, so the question is never duplicated.
+function mountTrueFalse(correctIsTrue) {
+  $interactPanel.classList.add('center-v');
+  const row = document.createElement('div');
+  row.className = 'tf-row';
+  const trueBtn = document.createElement('button');
+  trueBtn.className = 'btn-mcq';
+  trueBtn.textContent = t('tf_true');
+  const falseBtn = document.createElement('button');
+  falseBtn.className = 'btn-mcq';
+  falseBtn.textContent = t('tf_false');
+  const fb = document.createElement('div');
+  fb.className = 'rule-card hidden';
+  fb.style.marginTop = '12px';
+
+  function answer(isTrue, btn) {
+    if (isTrue === correctIsTrue) {
+      btn.classList.add('correct');
+      fb.className = 'rule-card ok';
+      fb.textContent = t('tf_correct');
+      fb.classList.remove('hidden');
+      popConfetti();
+      $btnNext.disabled = false;
+    } else {
+      shake(btn);
+      fb.className = 'rule-card';
+      fb.textContent = t('tf_wrong');
+      fb.classList.remove('hidden');
+    }
+  }
+  trueBtn.addEventListener('click', function () { answer(true, trueBtn); });
+  falseBtn.addEventListener('click', function () { answer(false, falseBtn); });
+
+  row.appendChild(trueBtn);
+  row.appendChild(falseBtn);
+  $interact.appendChild(row);
+  $interact.appendChild(fb);
+}
+
+// --- RENDER CURRENT BEAT ---
+function renderBeat() {
+  $btnNext.textContent = (currentBeat === totalBeats - 1) ? t('finish') : t('continue');
+  $btnNext.disabled = true;
+  $progFill.style.width = ((currentBeat + 1) / totalBeats * 100) + '%';
+  $counter.textContent = (currentBeat + 1) + ' of ' + totalBeats;
+  $interactPanel.classList.remove('center-v');
+  $stageContent.innerHTML = '';
+  $interact.innerHTML = '';
+  $phaseTag.classList.add('hidden');
+
+  const b = currentBeat + 1;
+
+  if (b === 1) {
+    $narration.textContent = t('intro');
+    equationLine($stageContent, [{ num: 3, den: 7 }, '×', { num: 7, den: 3 }, '=', { num: 1 }], { resultOp: '=' });
+    $interactPanel.classList.add('center-v');
+    $btnNext.disabled = false;
+  }
+
+  else if (b >= 2 && b <= 9) {
+    $phaseTag.textContent = t('phase_faded');
+    $phaseTag.classList.remove('hidden');
+    $narration.textContent = t('faded_build');
+    mountFadedRound(FADED_ITEMS[b - 2]);
+  }
+
+  else if (b >= 10 && b <= 14) {
+    $phaseTag.textContent = t('phase_independent');
+    $phaseTag.classList.remove('hidden');
+    $narration.textContent = t('indep_build');
+    mountIndependentRound(INDEP_ITEMS[b - 10]);
+  }
+
+  else if (b === 15) {
+    $phaseTag.textContent = t('phase_check');
+    $phaseTag.classList.remove('hidden');
+    $narration.textContent = t('mcq_q');
+    mountMCQ();
+  }
+
+  else if (b === 16) {
+    $phaseTag.textContent = t('phase_check');
+    $phaseTag.classList.remove('hidden');
+    $narration.textContent = t('tf1_q');
+    equationLine($stageContent, [{ num: 3, den: 7 }, '→', { num: 7, den: 3 }]);
+    mountTrueFalse(true);
+  }
+
+  else if (b === 17) {
+    $phaseTag.textContent = t('phase_check');
+    $phaseTag.classList.remove('hidden');
+    $narration.textContent = t('tf2_q');
+    equationLine($stageContent, [{ num: 3, den: 1 }, '→', { num: 1, den: 3 }]);
+    mountTrueFalse(false);
+  }
+
+  else if (b === 18) {
+    $btnNext.textContent = t('finish');
+    $narration.textContent = t('end_title');
+    equationLine($stageContent, [{ num: 3, den: 7 }, '×', { num: 7, den: 3 }, '=', { num: 1 }], { resultOp: '=' });
+    const card = document.createElement('div');
+    card.className = 'rule-card ok';
+    card.textContent = t('end_msg');
+    $interact.appendChild(card);
+    $interactPanel.classList.add('center-v');
+    $btnNext.disabled = false;
+  }
+}
+
+// Start
+renderBeat();
+</script>
+
+</body>
+</html>

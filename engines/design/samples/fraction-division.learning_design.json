@@ -1,0 +1,250 @@
+{
+  "concept": "Fraction Division",
+  "objective": "Learners will divide whole numbers, fractions, and mixed numbers by non-zero fractions and whole numbers using the multiply-by-reciprocal method, and solve real-world word problems requiring fraction division.",
+  "prerequisite_demonstrated": [
+    "Recall that the numerator represents parts taken and the denominator represents total equal parts.",
+    "Recall that mixed fractions can be converted to improper fractions.",
+    "Recall how to multiply fractions by multiplying numerators together and denominators together.",
+    "Recall that any whole number n can be written as the fraction n/1."
+  ],
+  "content": {
+    "concept_strand": {
+      "statements": [
+        "a ÷ b = the number of times b is contained in a.",
+        "The reciprocal of a fraction a/b is b/a, where a and b are non-zero.",
+        "Dividing by a fraction a/b is mathematically equivalent to multiplying by its reciprocal b/a.",
+        "Dividend > 0 and 0 < Divisor < 1 → Quotient > Dividend.",
+        "Division by zero is undefined; the divisor cannot be zero."
+      ],
+      "discovery": "Learners observe visual models of whole numbers divided by unit fractions to deduce that dividing by a positive number less than 1 yields a quotient larger than the dividend, rather than being told."
+    },
+    "procedure_strand": {
+      "method": [
+        "Convert any mixed numbers to improper fractions, and any whole numbers to fractions with a denominator of 1.",
+        "Keep the dividend (the first fraction) unchanged.",
+        "Change the division operation to multiplication.",
+        "Invert the divisor (the second fraction) to its reciprocal.",
+        "Multiply the numerators together and the denominators together.",
+        "Simplify the resulting fraction if necessary."
+      ],
+      "cases_collapsed": [
+        {
+          "case": "Whole ÷ Fraction",
+          "example": "2 ÷ 2/3 = 2/1 × 3/2",
+          "divisor_or_variation": "Whole number dividend converted to fraction over 1."
+        },
+        {
+          "case": "Fraction ÷ Non-zero Whole",
+          "example": "1/2 ÷ 3 = 1/2 ÷ 3/1 = 1/2 × 1/3",
+          "divisor_or_variation": "Whole number divisor converted to fraction over 1, then inverted."
+        },
+        {
+          "case": "Fraction ÷ Fraction",
+          "example": "3/4 ÷ 1/2 = 3/4 × 2/1",
+          "divisor_or_variation": "Standard application of method."
+        },
+        {
+          "case": "Whole/Fraction ÷ Mixed Fraction",
+          "example": "2 ÷ 1 1/2 = 2/1 ÷ 3/2 = 2/1 × 2/3",
+          "divisor_or_variation": "Mixed fraction converted to improper fraction before inverting."
+        }
+      ],
+      "discovery": "Learners are told the keep-change-flip algorithm and work out how to apply it across different number formats by standardizing all terms into simple fractions first."
+    }
+  },
+  "misconceptions": [
+    {
+      "misconception": "Flipping the first fraction instead of the second fraction",
+      "source": "Learners may remember 'flip' without understanding that only the divisor is replaced by its reciprocal.",
+      "confronted_in": "2",
+      "assessed_in": "3"
+    },
+    {
+      "misconception": "Flipping both fractions",
+      "source": "The reciprocal idea is introduced strongly, but learners may overapply it to all numbers in the expression.",
+      "confronted_in": "2",
+      "assessed_in": "3"
+    },
+    {
+      "misconception": "Treating a mixed fraction reciprocal by flipping only the fractional part",
+      "source": "Mixed numbers contain a whole-number part and a fraction part; learners may incorrectly invert only the visible fraction.",
+      "confronted_in": "2",
+      "assessed_in": "3"
+    },
+    {
+      "misconception": "Thinking division always makes numbers smaller",
+      "source": "Whole number divided by a fraction can produce a larger quotient, as in 1 / 1/4 = 4.",
+      "confronted_in": "1",
+      "assessed_in": "3"
+    },
+    {
+      "misconception": "Using direct numerator division and denominator division",
+      "source": "Learners may analogise from multiplication of fractions or attempt component-wise division.",
+      "confronted_in": "2",
+      "assessed_in": "3"
+    },
+    {
+      "misconception": "Forgetting that division by zero is not allowed",
+      "source": "The heading specifies non-zero whole number, but this restriction may be missed.",
+      "confronted_in": "2",
+      "assessed_in": "3"
+    }
+  ],
+  "htmls": [
+    {
+      "html_id": "1",
+      "role": "opens",
+      "title": "Division Can Increase Value",
+      "does": "Learners evaluate visual models showing how many fractional parts fit into a whole.",
+      "builds": "The conceptual understanding that dividing a positive number by a fraction less than 1 results in a quotient larger than the dividend.",
+      "check": "Learners correctly identify whether a division expression will result in a larger or smaller number based on the divisor."
+    },
+    {
+      "html_id": "2",
+      "role": "builds",
+      "title": "The Multiply-by-Reciprocal Method",
+      "does": "Learners apply the keep-change-flip algorithm to divide fractions, including converting mixed numbers to improper fractions first.",
+      "builds": "The procedural steps for fraction division across all number formats.",
+      "check": "Learners correctly set up the multiplication expression by inverting only the divisor and converting mixed numbers entirely."
+    },
+    {
+      "html_id": "3",
+      "role": "lands",
+      "title": "Fraction Division Practice",
+      "does": "Learners solve a mixed set of fraction division problems without scaffolding.",
+      "builds": "Fluency in executing the division algorithm across whole numbers, fractions, and mixed numbers.",
+      "check": "Learners calculate the correct quotient in simplified form.",
+      "assessment": "10-item mixed practice set covering all variations of fraction division, including distractors targeting flipped dividends and partial mixed number flips."
+    },
+    {
+      "html_id": "4",
+      "role": "lands",
+      "title": "Fraction Division in Context",
+      "does": "Learners translate word problems involving equal sharing and lengths into division expressions and solve them.",
+      "builds": "The ability to identify fraction division in real-world contexts and apply the algorithm.",
+      "check": "Learners correctly formulate the division equation from the text and compute the final answer.",
+      "assessment": "5-item word problem set requiring extraction of dividend and divisor from text, followed by accurate calculation."
+    }
+  ],
+  "why_this_split": "The sequence separates the conceptual realization of division increasing value from the procedural mechanics, and isolates pure algorithmic fluency before introducing the linguistic load of word problems.",
+  "source_topic_line": "Fraction Division",
+  "_graph": {
+    "concept": "Fraction Division",
+    "events": [
+      {
+        "id": "E1",
+        "kind": "confront_misconception",
+        "learner_target": "Learners recognize that division by a fraction can result in a larger number because it represents finding how many fractional parts fit into a whole, countering the belief that division always makes numbers smaller.",
+        "trace": {
+          "forced_by_field": "misconception_risks[3].why_this_risk_exists",
+          "forced_by_value": "Whole number divided by a fraction can produce a larger quotient, as in 1 / 1/4 = 4."
+        },
+        "prereqs": []
+      },
+      {
+        "id": "E2",
+        "kind": "construct_meaning",
+        "learner_target": "Learners execute fraction division by keeping the dividend unchanged, changing division to multiplication, and inverting only the divisor.",
+        "trace": {
+          "forced_by_field": "essential_concepts[2].what_breaks_if_removed",
+          "forced_by_value": "Learners may invert both fractions or invert the first fraction instead of the divisor."
+        },
+        "prereqs": [
+          "E1"
+        ]
+      },
+      {
+        "id": "E2_split",
+        "kind": "construct_meaning",
+        "learner_target": "Learners convert mixed numbers to improper fractions before dividing, avoiding the error of flipping only the fractional part.",
+        "trace": {
+          "forced_by_field": "essential_concepts[5].what_breaks_if_removed",
+          "forced_by_value": "Learners may incorrectly flip only the fractional part of a mixed number."
+        },
+        "prereqs": [
+          "E2"
+        ]
+      },
+      {
+        "id": "E3",
+        "kind": "fade_practice",
+        "learner_target": "Learners fluently divide various combinations of fractions, whole numbers, and mixed numbers using the multiply-by-reciprocal algorithm across all cases.",
+        "trace": {
+          "forced_by_field": "practice_or_assessment_expectations[3]",
+          "forced_by_value": "Solve fraction divided by another fraction, including mixed-number forms."
+        },
+        "prereqs": [
+          "E2_split"
+        ]
+      },
+      {
+        "id": "E4",
+        "kind": "transfer",
+        "learner_target": "Learners apply fraction division to solve real-world word problems involving equal sharing of mixed lengths.",
+        "trace": {
+          "forced_by_field": "practice_or_assessment_expectations[4]",
+          "forced_by_value": "Word problem involving equal sharing of a mixed length."
+        },
+        "prereqs": [
+          "E3"
+        ]
+      }
+    ],
+    "challenge_log": [
+      {
+        "attack": "Drop E1 because it is just a misconception about division making things smaller.",
+        "verdict": "rejected",
+        "cited_field": "misconception_risks[3].why_this_risk_exists",
+        "reason": "The misconception stems from prior-math expectation (division usually makes numbers smaller), so it warrants a distinct confrontation event."
+      },
+      {
+        "attack": "Split E2 into two events because it packs multiple distinct breakages into one.",
+        "verdict": "upheld",
+        "cited_field": "essential_concepts[5].what_breaks_if_removed",
+        "reason": "E2 hides two distinct breakages: inverting the wrong fraction (essential_concepts[2]) and incorrectly flipping only the fractional part of a mixed number (essential_concepts[5]); they must be split."
+      },
+      {
+        "attack": "Merge E4 into E3 because word problems are just practice of the same algorithm.",
+        "verdict": "escalated_load_judgment",
+        "cited_field": "none — load judgment",
+        "reason": "Cannot determine from fields alone whether word problems introduce enough cognitive load to require a separate transfer event or if they are just a low-load branch of E3 practice."
+      }
+    ],
+    "packing": [
+      {
+        "html_id": "1",
+        "role": "opens",
+        "event_ids": [
+          "E1"
+        ],
+        "load_argument": "E1 establishes the core concept that division by fractions increases the value, requiring its own sitting before procedural mechanics."
+      },
+      {
+        "html_id": "2",
+        "role": "builds",
+        "event_ids": [
+          "E2",
+          "E2_split"
+        ],
+        "load_argument": "E2_split is a tight procedural branch of the E2 keep-change-flip algorithm, allowing both to be bundled with low marginal load."
+      },
+      {
+        "html_id": "3",
+        "role": "lands",
+        "event_ids": [
+          "E3"
+        ],
+        "load_argument": "E3 provides necessary isolated fluency practice, split from word problems to ensure the algorithm is automated before adding context."
+      },
+      {
+        "html_id": "4",
+        "role": "lands",
+        "event_ids": [
+          "E4"
+        ],
+        "load_argument": "E4 introduces linguistic and setup load through word problems, requiring a separate sitting from pure practice to avoid cognitive overload."
+      }
+    ]
+  },
+  "engine_version": "1.0"
+}

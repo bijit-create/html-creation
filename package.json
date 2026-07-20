@@ -1,0 +1,30 @@
+{
+  "name": "lesson-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit --pretty false",
+    "test": "vitest run",
+    "extract": "tsx engines/extraction/book-objective-extraction.agent.ts",
+    "design": "tsx engines/design/cli.ts",
+    "build:from-design": "tsx engines/build/build-from-design.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest",
+    "@anthropic-ai/sdk": "latest",
+    "@google/genai": "latest",
+    "@types/katex": "^0.16.8",
+    "katex": "^0.16.45",
+    "pdf-lib": "^1.17.1",
+    "tsx": "^4.22.4",
+    "typescript": "~5.8.2",
+    "vitest": "^2.1.8",
+    "jsdom": "^25.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@playwright/test": "^1.61.1"
+  }
+}
